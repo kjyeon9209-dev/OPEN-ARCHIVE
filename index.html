@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두성종이 · 한정 상품 오픈 아카이브 (데모)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#FAF8F3;--panel:#FFFFFF;--ink:#181712;--sec:#6E6A60;--faint:#9B968B;
+  --line:#E7E3D9;--line2:#D9D4C7;--accent:#10564C;--accent-soft:#E2EDE9;
+  --clay:#B4612A;--clay-soft:#F3E5D6;
+  --serif:'Gowun Batang','Nanum Myeongjo',serif;
+  --sans:'Pretendard','Pretendard Variable',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'Spline Sans Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-bottom:62px;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+button{font-family:inherit;cursor:pointer}
+
+header.top{border-bottom:1px solid var(--line);background:var(--ground)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:flex;gap:10px;align-items:center;padding-top:26px}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+h1.title{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1.04;margin:12px 0 0;letter-spacing:-.01em}
+.tagline{margin:14px 0 0;color:var(--sec);max-width:680px;font-size:15.5px}
+.ledger{display:flex;flex-wrap:wrap;gap:0;margin:24px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ledger .cell{padding:14px 26px 14px 0;margin-right:26px;border-right:1px solid var(--line)}
+.ledger .cell:last-child{border-right:0;margin-right:0}
+.ledger .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.ledger .v{font-family:var(--serif);font-size:23px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.ledger .v small{font-family:var(--sans);font-size:12px;font-weight:400;color:var(--sec);margin-left:3px}
+.sync{display:flex;align-items:center;gap:9px;margin:20px 0 12px;padding:11px 14px;background:var(--accent-soft);border:1px solid #CFE0DA;border-radius:9px;font-size:13px;color:#0E4A41}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);position:relative;flex:none}
+.pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--accent);opacity:.6;animation:p 2s ease-out infinite}
+@keyframes p{from{transform:scale(.6);opacity:.7}to{transform:scale(1.9);opacity:0}}
+.sync b{font-weight:600}.sync .muted{color:#3E6F66}
+.quote-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 30px;padding:13px 16px;background:var(--clay-soft);border:1px solid #E7CDB4;border-radius:9px;font-size:13.5px;color:#7A3F18}
+.quote-strip b{font-weight:600}
+.strip-btn{background:var(--clay);color:#fff;border:0;padding:9px 17px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.strip-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(250,248,243,.92);backdrop-filter:saturate(1.1) blur(8px);border-bottom:1px solid var(--line);padding:14px 0}
+.toolrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;padding:11px 13px 11px 36px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);font-size:14px;color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.sortsel{padding:11px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);font-size:13.5px;color:var(--ink);font-family:var(--sans);max-width:46vw}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{padding:6px 13px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);font-size:13px;color:var(--sec);transition:.12s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.6;margin-left:5px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 14px}
+.meta .count{font-family:var(--mono);font-size:12.5px;color:var(--sec);letter-spacing:.04em}
+.meta .count b{color:var(--ink);font-weight:500}
+.meta .note{font-size:12px;color:var(--faint)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding-bottom:50px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px -14px rgba(40,36,28,.28);border-color:var(--line2)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{height:138px;position:relative;--c:#e6e0d4;background:var(--c)}
+.sw::after{content:'';position:absolute;inset:0;pointer-events:none}
+.sw[data-finish="pearl"]::after{background:linear-gradient(120deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.35))}
+.sw[data-finish="coated"]::after{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 34%)}
+.sw[data-finish="hanji"]::after{background:repeating-linear-gradient(95deg,rgba(0,0,0,.022) 0 2px,transparent 2px 5px)}
+.sw[data-finish="emboss"]::after{background:radial-gradient(rgba(0,0,0,.05) .6px,transparent .8px);background-size:7px 7px}
+.sw[data-finish="kraft"]::after{background:repeating-linear-gradient(45deg,rgba(0,0,0,.018) 0 3px,transparent 3px 6px)}
+.sw[data-finish="trace"]::after{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.08))}
+.sw .tags{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.82);color:#33302a;backdrop-filter:blur(2px)}
+.tag.fsc{background:rgba(16,86,76,.9);color:#fff}
+.tag.dark{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.cbody{padding:14px 14px 15px}
+.cmid{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--faint);text-transform:uppercase}
+.cname{font-size:15px;font-weight:600;margin:4px 0 0;line-height:1.32}
+.cspec{font-family:var(--mono);font-size:12px;color:var(--sec);margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}
+.cspec .gsm{color:var(--ink);font-weight:500}
+.uses{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.use{font-size:10.5px;color:var(--sec);background:var(--ground);border:1px solid var(--line);border-radius:5px;padding:2px 7px;line-height:1.45}
+.gauge{height:4px;background:var(--line);border-radius:3px;margin:13px 0 6px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.gauge i.low{background:var(--clay)}
+.stockline{display:flex;justify-content:space-between;align-items:baseline}
+.stocknum{font-family:var(--mono);font-size:12.5px;color:var(--sec)}
+.stocknum b{color:var(--ink);font-weight:500}
+.low-badge{font-size:10.5px;color:var(--clay);font-weight:600}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.price .now{font-family:var(--mono);font-size:16px;font-weight:500;color:var(--clay)}
+.price .was{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-decoration:line-through}
+.price .u{font-size:11px;color:var(--sec)}
+.price .neg{font-size:14px;color:var(--sec);font-family:var(--mono)}
+.cbulk{font-size:11px;color:var(--accent);margin-top:8px}
+
+.scrim{position:fixed;inset:0;background:rgba(28,25,20,.46);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.scrim.open{display:flex}
+.modal{background:var(--panel);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 30px 70px -20px rgba(20,16,10,.5)}
+.m-sw{height:200px;position:relative;--c:#e6e0d4;background:var(--c)}
+.m-close{position:absolute;top:13px;right:13px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;color:#33302a;line-height:1;display:flex;align-items:center;justify-content:center}
+.m-body{padding:24px 26px 26px}
+.m-mid{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.m-name{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.18;margin:7px 0 0}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:20px 0 18px}
+.m-grid .f{background:var(--panel);padding:13px 15px}
+.m-grid .f .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.m-grid .f .val{font-size:15px;margin-top:3px;font-weight:500}
+.m-grid .f .val.mono{font-family:var(--mono);font-size:14px}
+.m-stock{display:flex;align-items:center;gap:8px;margin:2px 0 4px}
+.m-uses{margin:0 0 18px}
+.m-uses .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.m-uses .row{display:flex;gap:6px;flex-wrap:wrap}
+.m-uses .u2{font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid #CFE0DA;border-radius:6px;padding:4px 10px}
+.m-price{display:flex;align-items:baseline;gap:10px;padding:15px 0;border-top:1px solid var(--line);margin-bottom:8px}
+.m-price .now{font-family:var(--mono);font-size:26px;font-weight:500;color:var(--clay)}
+.m-price .was{font-family:var(--mono);font-size:13px;color:var(--faint);text-decoration:line-through}
+.m-price .u{font-size:12px;color:var(--sec)}
+.m-price .pill{margin-left:auto;font-size:11px;font-family:var(--mono);background:var(--clay-soft);color:var(--clay);padding:4px 9px;border-radius:6px}
+.m-bulk{font-size:12.5px;color:var(--sec);background:var(--accent-soft);border:1px solid #CFE0DA;border-radius:9px;padding:10px 13px;margin:0 0 18px;line-height:1.5}
+.m-bulk b{color:#0E4A41}
+.m-actions{display:flex;gap:10px}
+.btn{flex:1;padding:14px;border-radius:10px;font-size:14.5px;font-weight:600;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.m-fine{font-size:11.5px;color:var(--faint);margin:14px 0 0;line-height:1.5}
+
+.qmodal{background:var(--panel);border-radius:16px;max-width:470px;width:100%;max-height:92vh;overflow:auto;position:relative;box-shadow:0 30px 70px -20px rgba(20,16,10,.5)}
+.qbody{padding:30px 28px 26px}
+.q-title{font-family:var(--serif);font-weight:700;font-size:24px;margin:6px 0 0}
+.q-lead{color:var(--sec);font-size:14px;margin:10px 0 18px;line-height:1.55}
+.qbody label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.qbody input,.qbody select,.qbody textarea{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);font-size:14px;font-family:var(--sans);color:var(--ink)}
+.qbody input:focus,.qbody select:focus,.qbody textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.qbody textarea{min-height:62px;resize:vertical}
+.q2{display:flex;gap:10px}.q2>div:first-child{flex:1.4}.q2>div:last-child{flex:1}
+.q-carrot{display:flex;gap:8px;align-items:flex-start;margin:18px 0 0;padding:11px 13px;background:var(--clay-soft);border:1px solid #E7CDB4;border-radius:9px;font-size:12.5px;color:#7A3F18;line-height:1.5}
+.q-carrot b{font-weight:600}
+.q-submit{width:100%;margin-top:18px}
+
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:11px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast b{color:#9ED8CC}
+
+.qbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:12px 20px;font-size:13.5px;box-shadow:0 -8px 24px -12px rgba(0,0,0,.45)}
+.qbar b{color:#9ED8CC;font-weight:600}
+.qbar-actions{display:flex;align-items:center;gap:8px}
+.qbar-cta{background:#fff;color:var(--ink);border:0;padding:10px 18px;border-radius:8px;font-weight:600;font-size:13.5px}
+.qbar-cta:focus-visible{outline:2px solid #9ED8CC;outline-offset:2px}
+.qbar-x{background:transparent;border:0;color:rgba(255,255,255,.55);font-size:20px;line-height:1;padding:4px 8px}
+
+footer{border-top:1px solid var(--line);margin-top:10px;padding:26px 0 40px;color:var(--faint);font-size:12px;line-height:1.7}
+footer .demo{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;border:1px solid var(--line2);border-radius:5px;padding:3px 8px;margin-bottom:10px;color:var(--sec)}
+@media (max-width:560px){.ledger .cell{padding:11px 16px 11px 0;margin-right:16px}.m-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.qbar{font-size:12.5px;gap:10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>DOOSUNG PAPER · LIMITED EDITION</div>
+    <h1 class="title">한정 상품 오픈 아카이브</h1>
+    <p class="tagline">한정 수량으로 만나는 두성종이 한정 상품. 용도별로 탐색하고, 잔여 수량·규격을 확인한 뒤 바로 샘플·견적을 문의하세요. <b>대량 주문은 별도 견적이 가능합니다.</b></p>
+    <div class="ledger" id="ledger"></div>
+    <div class="sync">
+      <span class="pulse"></span>
+      <span><b>실시간 재고 연동</b> · 표시 수량은 현재 가용 재고입니다.<span class="muted"> 한정 상품 특성상 조기 소진될 수 있으며, 확정은 주문 시 안내됩니다.</span></span>
+    </div>
+    <div class="quote-strip">
+      <span><b>대량 주문·맞춤 재단</b>은 별도 견적이 가능합니다 — 수량을 알려주시면 추가 할인 견적을 보내드립니다.</span>
+      <button class="strip-btn" onclick="openQuote('')">견적 문의</button>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="toolrow">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="품명 · 품번 · 색상 검색 (예: 스타드림, 티슈, white)" aria-label="검색">
+      </div>
+      <select class="sortsel" id="use" aria-label="용도"></select>
+      <select class="sortsel" id="sort" aria-label="정렬">
+        <option value="stock">재고 많은 순</option>
+        <option value="gsm_asc">평량 낮은 순</option>
+        <option value="gsm_desc">평량 높은 순</option>
+        <option value="name">이름 순</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="meta">
+    <div class="count" id="count"></div>
+    <div class="note">카드를 누르면 상세·견적으로 이동합니다</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="demo">DEMO · 예시 데이터</span><br>
+    본 페이지는 데모입니다. 품명·규격·표준단가·재고 수량은 실제 상품 데이터를 반영했으며, 용도는 계열 기준 예시 분류, 표시된 한정 특가는 개념 시연용 예시값(표준단가 기준 환산)으로 실제 판매가가 아닙니다. 정확한 단가·견적은 문의 시 영업 담당자가 안내합니다.
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="상품 상세"><div class="modal" id="modal"></div></div>
+
+<div class="scrim" id="qscrim" role="dialog" aria-modal="true" aria-label="견적 문의">
+  <div class="qmodal">
+    <button class="m-close" aria-label="닫기" onclick="closeQuote()">×</button>
+    <div class="qbody">
+      <div class="m-mid">QUOTE REQUEST</div>
+      <h2 class="q-title">맞춤 견적 문의</h2>
+      <p class="q-lead">관심 상품과 예상 수량을 남겨주시면 담당 영업이 <b>맞춤 견적</b>을 보내드립니다. 한정 상품은 조기 소진될 수 있으니 미리 문의해 주세요.</p>
+      <label>관심 상품 · 용도</label>
+      <input id="q_item" placeholder="예: 스타드림 / 단상자용 펄지">
+      <div class="q2">
+        <div><label>예상 수량</label><input id="q_qty" type="number" min="1" placeholder="예: 5000"></div>
+        <div><label>단위</label><select id="q_unit"><option>매</option><option>연(500매)</option><option>팔레트</option><option>미정</option></select></div>
+      </div>
+      <label>회사 · 담당자</label>
+      <input id="q_name" placeholder="예: ○○인쇄 / 홍길동">
+      <label>연락처 (이메일 또는 전화)</label>
+      <input id="q_contact" placeholder="회신 받을 연락처">
+      <label>요청 메모 (선택)</label>
+      <textarea id="q_memo" placeholder="납기, 재단 사이즈 등 요청사항"></textarea>
+      <div class="q-carrot"><span class="pulse" style="margin-top:4px"></span><span><b>대량 주문일수록 단가 할인 폭이 커집니다.</b> 수량이 미정이어도 예상치를 남겨주시면 구간별 견적을 안내해 드려요.</span></div>
+      <button class="btn primary q-submit" onclick="submitQuote()">견적 요청 보내기</button>
+      <p class="m-fine">데모 화면으로 실제 전송되지는 않습니다. 입력 정보는 담당 영업팀에게만 전달됩니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="qbar" id="qbar">
+  <span>찾는 종이가 없거나 대량 물량이 필요하세요? 영업팀이 <b>맞춤 견적</b>을 보내드립니다.</span>
+  <div class="qbar-actions">
+    <button class="qbar-cta" onclick="openQuote('')">견적 문의하기</button>
+    <button class="qbar-x" aria-label="닫기" onclick="document.getElementById('qbar').remove()">×</button>
+  </div>
+</div>
+
+<script>
+const DATA = {"items": [{"sku": "젠틀W105국", "name": "젠틀페이스-white", "cat": "코티드", "mid": "젠틀페이스", "gsm": 105, "size": "939x636mm", "unit": "매", "std": 365, "stock": 240321, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": false, "status": "단종상품", "group": "기획상품", "clear": 200, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "스타드림종C341 (FSC)", "name": "스타드림종-C341-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 340, "size": "788x1091mm", "unit": "매", "std": 2970, "stock": 134440, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1635, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종C421 (FSC)", "name": "스타드림종-C421-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 3680, "stock": 93458, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2025, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "티슈페이퍼H06", "name": "티슈페이퍼H*06 Pale Pink", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 17, "size": "760x510mm", "unit": "매", "std": 65, "stock": 77758, "color": "#f1cdd6", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 35, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "티슈페이퍼H01", "name": "티슈페이퍼H*01 White", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 17, "size": "760x510mm", "unit": "매", "std": 65, "stock": 70071, "color": "#f4f1e9", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 35, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "칼라플러스160*P66(210*297) (진보라색) (FSC)", "name": "칼라플러스(P66)-160G-purpura", "cat": "컬러플레인", "mid": "칼라플러스", "gsm": 160, "size": "210x297mm", "unit": "매", "std": 0, "stock": 67500, "color": "#5e3a78", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "비세븐(T)S083전", "name": "(T)비세븐S 083", "cat": "코티드", "mid": "비세븐", "gsm": 83, "size": "1091x788mm", "unit": "매", "std": 285, "stock": 65940, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 155, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "흑기사E0550별", "name": "흑기사(E)0550", "cat": "흑지", "mid": "흑기사", "gsm": 550, "size": "660x660mm", "unit": "매", "std": 1000, "stock": 63060, "color": "#222220", "sheen": 0, "finish": "matte", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 550, "use": ["고급 패키지", "쇼핑백", "대지·마운트", "명함"]}, {"sku": "티슈페이퍼H26", "name": "티슈페이퍼H*26 Dark Chocolate", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 17, "size": "760x510mm", "unit": "매", "std": 75, "stock": 61069, "color": "#3b2a20", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 40, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "미스틱083국횡", "name": "미스틱", "cat": "코티드", "mid": "미스틱", "gsm": 83, "size": "939x636mm", "unit": "매", "std": 123, "stock": 57800, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 70, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "티슈페이퍼*구김H21", "name": "티슈페이퍼*구김H 21 Black", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 25, "size": "510x760mm", "unit": "매", "std": 160, "stock": 52114, "color": "#1d1d1b", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 90, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "티슈페이퍼*구김H22", "name": "티슈페이퍼*구김H 22 Light Grey", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 25, "size": "510x760mm", "unit": "매", "std": 135, "stock": 52114, "color": "#b9b6ad", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 75, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "스타드림종C432 (FSC)", "name": "스타드림종-C432-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 3680, "stock": 51896, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2025, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "티슈페이퍼*구김H01", "name": "티슈페이퍼*구김H 01 White", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 25, "size": "510x760mm", "unit": "매", "std": 135, "stock": 50778, "color": "#f4f1e9", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 75, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "그문드925*241 (FSC)", "name": "그문드925*241-W.silver", "cat": "펄지", "mid": "그문드925", "gsm": 240, "size": "700x1000mm", "unit": "매", "std": 0, "stock": 50687, "color": "#d2d5d8", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "코멧122 (FSC)", "name": "코멧122-Diamond", "cat": "펄지", "mid": "코멧", "gsm": 120, "size": "720x1020mm", "unit": "매", "std": 1070, "stock": 48322, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 590, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E352S (FSC)", "name": "스타드림종-E352S-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 340, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 44443, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "인버A(n)270국 (FSC)", "name": "인버코트-ALBATO(n)", "cat": "보드", "mid": "인버코트", "gsm": 270, "size": "939x636mm", "unit": "매", "std": 780, "stock": 44433, "color": "#ded7c7", "sheen": 0, "finish": "board", "fsc": true, "status": "단종상품", "group": "처분상품", "clear": 430, "use": ["단상자", "합지·표지", "패키지", "후가공"]}, {"sku": "그문드925*242 (FSC)", "name": "그문드925*242-L.silver", "cat": "펄지", "mid": "그문드925", "gsm": 240, "size": "700x1000mm", "unit": "매", "std": 0, "stock": 43240, "color": "#dfe1e3", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "클렌징C*White", "name": "클렌징C-White", "cat": "기능지", "mid": "클렌징페이퍼", "gsm": 20, "size": "1200x850mm", "unit": "매", "std": 360, "stock": 42405, "color": "#f4f1e9", "sheen": 0, "finish": "matte", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 200, "use": ["특수 용도", "기능성 포장"]}, {"sku": "라이덜전항120NW (FSC)", "name": "라이덜항균120-natural white", "cat": "컬러플레인", "mid": "라이덜", "gsm": 120, "size": "788x1091mm", "unit": "매", "std": 1030, "stock": 41218, "color": "#f3efe6", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 565, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "라이덜전항120SB (FSC)", "name": "라이덜항균120-shadow black", "cat": "컬러플레인", "mid": "라이덜", "gsm": 120, "size": "788x1091mm", "unit": "매", "std": 1150, "stock": 37759, "color": "#26262b", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 630, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "인버A(n)270전 (FSC)", "name": "인버코트-ALBATO(n)", "cat": "보드", "mid": "인버코트", "gsm": 270, "size": "788x1091mm", "unit": "매", "std": 1120, "stock": 37494, "color": "#ded7c7", "sheen": 0, "finish": "board", "fsc": true, "status": "단종상품", "group": "처분상품", "clear": 615, "use": ["단상자", "합지·표지", "패키지", "후가공"]}, {"sku": "라이덜전항220SB (FSC)", "name": "라이덜항균220-shadow black", "cat": "컬러플레인", "mid": "라이덜", "gsm": 220, "size": "788x1091mm", "unit": "매", "std": 2110, "stock": 37129, "color": "#26262b", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1160, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "로우135국 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 135, "size": "939x636mm", "unit": "매", "std": 300, "stock": 36722, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 165, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "스타드림종428 (FSC)*(클레임-코팅불량)", "name": "스타드림종-428-ruby", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 36088, "color": "#8f2740", "sheen": 1, "finish": "pearl", "fsc": true, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "코코아항121전 (FSC)", "name": "코코아항균121-white chocolate", "cat": "컬러플레인", "mid": "코코아", "gsm": 120, "size": "788x1091mm", "unit": "매", "std": 1280, "stock": 35542, "color": "#e7d6bf", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 705, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "인의예지_우리색한지08 감귤색", "name": "인의예지_우리색한지08 감귤색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 33274, "color": "#f0a64e", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "코코아항122전 (FSC)", "name": "코코아항균122-Champagne Truffle", "cat": "컬러플레인", "mid": "코코아", "gsm": 120, "size": "788x1091mm", "unit": "매", "std": 1280, "stock": 33254, "color": "#e3cf9e", "sheen": 1, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 705, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "로우150국 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 150, "size": "939x636mm", "unit": "매", "std": 350, "stock": 32889, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 195, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "비안코M170전", "name": "비안코플래시 마스터", "cat": "언코티드", "mid": "비안코플래시", "gsm": 170, "size": "788x1091mm", "unit": "매", "std": 750, "stock": 31095, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 415, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "스타드림종421 (FSC)", "name": "스타드림종-421-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 4390, "stock": 30480, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2415, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "뉴젠틀W105국", "name": "젠틀페이스-white (N)", "cat": "코티드", "mid": "젠틀페이스", "gsm": 105, "size": "939x636mm", "unit": "매", "std": 330, "stock": 30418, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": false, "status": "단종상품", "group": "기획상품", "clear": 180, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "루나*넥서스243 (FSC)", "name": "루나*넥서스243-Platinum", "cat": "펄지", "mid": "루나", "gsm": 240, "size": "710x1010mm", "unit": "매", "std": 2370, "stock": 29882, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1305, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "팝크라프트420(클레임-블레이드라인)", "name": "팝크라프트", "cat": "크라프트", "mid": "팝크라프트", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 27768, "color": "#c4a274", "sheen": 0, "finish": "kraft", "fsc": false, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["친환경 패키지", "쇼핑백", "택·라벨", "봉투"]}, {"sku": "스타드림종424 (FSC)", "name": "스타드림종-424-copper", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 5560, "stock": 25864, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 3060, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "미스틱083별(939*545)", "name": "미스틱", "cat": "코티드", "mid": "미스틱", "gsm": 83, "size": "939x545mm", "unit": "매", "std": 0, "stock": 25500, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 0, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "매직칼라045전*분홍색 (FSC)", "name": "매직칼라045전*분홍색", "cat": "컬러플레인", "mid": "매직칼라", "gsm": 45, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 25000, "color": "#f0b9cb", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 0, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "대례지95(スカイ)", "name": "대례지-95-sky", "cat": "컬러엠보스", "mid": "대례지", "gsm": 90, "size": "939x636mm", "unit": "매", "std": 440, "stock": 23855, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 240, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "스타드림종425 (FSC)", "name": "스타드림종-425-bronze", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 4770, "stock": 23735, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2625, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "라이덜전항350SB (FSC)", "name": "라이덜항균350-shadow black", "cat": "컬러플레인", "mid": "라이덜", "gsm": 350, "size": "788x1091mm", "unit": "매", "std": 3360, "stock": 23694, "color": "#26262b", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1850, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "인의예지_우리색운용11 하늘색(J)", "name": "인의예지_우리색운용지11 하늘색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 23345, "color": "#bcd6ef", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용30 적갈색", "name": "인의예지_우리색운용지30 적갈색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 22925, "color": "#7a5638", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "루프F110전 (FSC)", "name": "루프펠트-F110-White", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 860, "stock": 22845, "color": "#f4f1e9", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 475, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "루프L101전 (FSC)", "name": "루프레이드-L101-Ivory", "cat": "컬러엠보스", "mid": "루프", "gsm": 104, "size": "788x1091mm", "unit": "매", "std": 810, "stock": 22832, "color": "#efe9da", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 445, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "루프221 (FSC)", "name": "루프-221-birch", "cat": "컬러엠보스", "mid": "루프", "gsm": 216, "size": "788x1091mm", "unit": "매", "std": 1880, "stock": 22753, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1035, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "인의예지_우리색운용13 연하늘색(J)", "name": "인의예지_우리색운용지13 연하늘색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 22300, "color": "#bcd6ef", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "로우150전 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 150, "size": "788x1091mm", "unit": "매", "std": 500, "stock": 22011, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 275, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "클렌징C*Blue", "name": "클렌징C-Blue", "cat": "기능지", "mid": "클렌징페이퍼", "gsm": 20, "size": "1200x850mm", "unit": "매", "std": 400, "stock": 21928, "color": "#34598f", "sheen": 0, "finish": "matte", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 220, "use": ["특수 용도", "기능성 포장"]}, {"sku": "스타드림종E111B (FSC)", "name": "스타드림종-E111B-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 21387, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E122R (FSC)", "name": "스타드림종-E122R-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 21289, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "대례지91(うすちゃ)", "name": "대례지-91-natural", "cat": "컬러엠보스", "mid": "대례지", "gsm": 90, "size": "939x636mm", "unit": "매", "std": 440, "stock": 21190, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 240, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "로우135전 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 135, "size": "788x1091mm", "unit": "매", "std": 430, "stock": 21064, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 235, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "스타드림종E122B (FSC)", "name": "스타드림종-E122B-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 20873, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "라이덜전항350NW (FSC)(이색)", "name": "라이덜항균350-natural white", "cat": "컬러플레인", "mid": "라이덜", "gsm": 350, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 20763, "color": "#f3efe6", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "루나*넥서스246 (FSC)", "name": "루나*넥서스246-Navy", "cat": "펄지", "mid": "루나", "gsm": 240, "size": "710x1010mm", "unit": "매", "std": 2880, "stock": 20562, "color": "#2a3b63", "sheen": 0, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1585, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "루프123 (FSC)", "name": "루프-123-straw", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 1010, "stock": 20440, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 555, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "커피항121전 (FSC)", "name": "커피항균121-Latte", "cat": "컬러플레인", "mid": "커피", "gsm": 120, "size": "788x1091mm", "unit": "매", "std": 1380, "stock": 20308, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 760, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "탑코트전082", "name": "탑코트매트", "cat": "코티드", "mid": "탑코트매트", "gsm": 82, "size": "1091x788mm", "unit": "매", "std": 225, "stock": 20144, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 125, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "스타드림종E252T (FSC)", "name": "스타드림종-E252T-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 19883, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E111R (FSC)", "name": "스타드림종-E111R-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 19798, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "크라프트M300전 (FSC)", "name": "크라프트M300", "cat": "크라프트", "mid": "Mondi크라프트", "gsm": 300, "size": "788x1091mm", "unit": "매", "std": 661, "stock": 19598, "color": "#c4a274", "sheen": 0, "finish": "kraft", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 365, "use": ["친환경 패키지", "쇼핑백", "택·라벨", "봉투"]}, {"sku": "스타드림종E111T (FSC)", "name": "스타드림종-E111T-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 19546, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "커피121 (FSC)", "name": "커피121-Latte", "cat": "컬러플레인", "mid": "커피", "gsm": 120, "size": "700x1000mm", "unit": "매", "std": 1120, "stock": 19528, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 615, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "스타드림종E241R (FSC)", "name": "스타드림종-E241R-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 19409, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E252R (FSC)", "name": "스타드림종-E252R-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 19326, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "루프F211전 (FSC)", "name": "루프펠트-F211-Ivory", "cat": "컬러엠보스", "mid": "루프", "gsm": 216, "size": "788x1091mm", "unit": "매", "std": 1650, "stock": 19138, "color": "#efe9da", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 910, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "스타드림종E241B (FSC)", "name": "스타드림종-E241B-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 19115, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "젠틀W157국종 (FSC)", "name": "젠틀페이스-white (종목)", "cat": "코티드", "mid": "젠틀페이스", "gsm": 157, "size": "636x939mm", "unit": "매", "std": 450, "stock": 18688, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 250, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "스타드림종E122T (FSC)", "name": "스타드림종-E122T-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1180, "stock": 18682, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 650, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E241T (FSC)", "name": "스타드림종-E241T-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 18650, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "로우250전 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 250, "size": "788x1091mm", "unit": "매", "std": 820, "stock": 18417, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 450, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "탑코트국082", "name": "탑코트매트", "cat": "코티드", "mid": "탑코트매트", "gsm": 82, "size": "939x636mm", "unit": "매", "std": 155, "stock": 18126, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 85, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "인의예지_우리색운용04 노란색(J)", "name": "인의예지_우리색운용지04 노란색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 18125, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용06 연두색(J)", "name": "인의예지_우리색운용지06 연두색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 17975, "color": "#cfe09a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "문켄K170전*(BPOP) (FSC) (이색)", "name": "문켄디자인 Kristall", "cat": "언코티드", "mid": "문켄디자인", "gsm": 170, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 17880, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 0, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "인의예지_우리색운용09 회녹색", "name": "인의예지_우리색운용지09 회녹색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 17873, "color": "#4f8a4a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용10 옥색", "name": "인의예지_우리색운용지10 옥색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 17570, "color": "#bcdcce", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "루나*미니246 (FSC)", "name": "루나*미니246-Navy", "cat": "펄지", "mid": "루나", "gsm": 240, "size": "710x1010mm", "unit": "매", "std": 2880, "stock": 17508, "color": "#2a3b63", "sheen": 0, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1585, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "루프N101전 (FSC)", "name": "루프린넨-N101-Ivory", "cat": "컬러엠보스", "mid": "루프", "gsm": 104, "size": "788x1091mm", "unit": "매", "std": 810, "stock": 17340, "color": "#efe9da", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 445, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "루프L210전 (FSC)", "name": "루프레이드-L210-White", "cat": "컬러엠보스", "mid": "루프", "gsm": 216, "size": "788x1091mm", "unit": "매", "std": 1650, "stock": 17262, "color": "#f4f1e9", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 910, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "스타드림종432 (FSC)", "name": "스타드림종-432-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 4390, "stock": 17212, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2415, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종E252B (FSC)", "name": "스타드림종-E252B-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 16063, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "인의예지_우리색운용17 비둘기색", "name": "인의예지_우리색운용지17 비둘기색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 15925, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "클렌징C*Brown", "name": "클렌징C-Brown", "cat": "기능지", "mid": "클렌징페이퍼", "gsm": 20, "size": "1200x850mm", "unit": "매", "std": 400, "stock": 15923, "color": "#7a5638", "sheen": 0, "finish": "matte", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 220, "use": ["특수 용도", "기능성 포장"]}, {"sku": "스타드림종E241F (FSC)", "name": "스타드림종-E241F-quartz", "cat": "펄지", "mid": "스타드림", "gsm": 240, "size": "788x1091mm", "unit": "매", "std": 2530, "stock": 15913, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1390, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "문켄R100전 (FSC)(컬-자체검수)", "name": "문켄디자인 Pure", "cat": "언코티드", "mid": "문켄디자인", "gsm": 100, "size": "788x1091mm", "unit": "매", "std": 420, "stock": 15744, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 230, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "코코아307 (FSC)", "name": "코코아307-Dark Chocolate", "cat": "컬러플레인", "mid": "코코아", "gsm": 300, "size": "700x1000mm", "unit": "매", "std": 4500, "stock": 15476, "color": "#3b2a20", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2475, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "코멧121 (FSC)", "name": "코멧121-Quartz", "cat": "펄지", "mid": "코멧", "gsm": 120, "size": "720x1020mm", "unit": "매", "std": 1070, "stock": 15466, "color": "#e7ddd4", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 590, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "로우300전 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 300, "size": "788x1091mm", "unit": "매", "std": 980, "stock": 15352, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 540, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "문켄K240국*(BPOP) (FSC) (이색)", "name": "문켄디자인 Kristall", "cat": "언코티드", "mid": "문켄디자인", "gsm": 240, "size": "939x636mm", "unit": "매", "std": 0, "stock": 15000, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 0, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "스타드림종C352 (FSC)", "name": "스타드림종-C352-diamond", "cat": "펄지", "mid": "스타드림", "gsm": 340, "size": "788x1091mm", "unit": "매", "std": 2970, "stock": 14745, "color": "#eceef0", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1635, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "디프매트-SK GREEN 22(510*790) (FSC)", "name": "디프매트SK GREEN 22", "cat": "보드", "mid": "디프매트", "gsm": 116, "size": "510x790mm", "unit": "매", "std": 0, "stock": 14599, "color": "#4d7a4a", "sheen": 0, "finish": "board", "fsc": true, "status": "계약상품", "group": "처분상품", "clear": 0, "use": ["단상자", "합지·표지", "패키지", "후가공"]}, {"sku": "인의예지_우리색한지38 닥피", "name": "인의예지_우리색한지38 닥피", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 14477, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "문켄R080국 (FSC)(컬-자체검수)", "name": "문켄디자인 Pure", "cat": "언코티드", "mid": "문켄디자인", "gsm": 80, "size": "939x636mm", "unit": "매", "std": 235, "stock": 14470, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 130, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "미라클SW전233 (FSC)", "name": "미라클 Snow White", "cat": "코티드", "mid": "미라클", "gsm": 233, "size": "788x1091mm", "unit": "매", "std": 727, "stock": 14420, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": true, "status": "계약상품", "group": "처분상품", "clear": 400, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "앤틱블랙175전 (FSC)", "name": "앤틱블랙", "cat": "흑지", "mid": "앤틱블랙", "gsm": 175, "size": "788x1091mm", "unit": "매", "std": 1740, "stock": 14351, "color": "#1f1f1d", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 955, "use": ["고급 패키지", "쇼핑백", "대지·마운트", "명함"]}, {"sku": "인의예지_우리색한지25 연두색(J)", "name": "인의예지_우리색한지25 연두색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 14300, "color": "#cfe09a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용07 초록색(J)", "name": "인의예지_우리색운용지07 초록색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 14125, "color": "#4f8a4a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용31 검은색(J)", "name": "인의예지_우리색운용지31 검은색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 13850, "color": "#cfd2d5", "sheen": 1, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "루프125 (FSC)", "name": "루프-125-jute", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 1070, "stock": 13840, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 590, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "에니르196", "name": "에니르-196-nezu", "cat": "컬러엠보스", "mid": "에니르", "gsm": 198, "size": "1091x788mm", "unit": "매", "std": 1640, "stock": 13677, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 900, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "루프N211전 (FSC)", "name": "루프린넨-N211-Ivory", "cat": "컬러엠보스", "mid": "루프", "gsm": 216, "size": "788x1091mm", "unit": "매", "std": 1650, "stock": 13590, "color": "#efe9da", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 910, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "미라클SW별157 (FSC)", "name": "미라클 Snow White", "cat": "코티드", "mid": "미라클", "gsm": 157, "size": "700x520mm", "unit": "매", "std": 0, "stock": 13499, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": true, "status": "계약상품", "group": "처분상품", "clear": 0, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "크린에코301 (ぞうげ)", "name": "크린에코칼라 301", "cat": "보드", "mid": "크린에코칼라", "gsm": 302, "size": "788x1091mm", "unit": "매", "std": 1640, "stock": 13221, "color": "#ded7c7", "sheen": 0, "finish": "board", "fsc": false, "status": "단종상품", "group": "처분상품", "clear": 900, "use": ["단상자", "합지·표지", "패키지", "후가공"]}, {"sku": "루나*넥서스244 (FSC)", "name": "루나*넥서스244-Sage", "cat": "펄지", "mid": "루나", "gsm": 240, "size": "710x1010mm", "unit": "매", "std": 2370, "stock": 13214, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1305, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "엔젤클로스-111-1(이색)", "name": "엔젤클로스-111-1", "cat": "컬러엠보스", "mid": "엔젤클로스", "gsm": 115, "size": "1091x788mm", "unit": "매", "std": 810, "stock": 13200, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "불량상품", "group": "처분상품", "clear": 445, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "발렌티전T113", "name": "발렌티노이즈 T113(Vert nature)", "cat": "컬러엠보스", "mid": "발렌티노이즈", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 2390, "stock": 13159, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 1315, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "스타드림20-114-venus (FSC)", "name": "스타드림2.0-114-venus", "cat": "펄지", "mid": "스타드림[2.0]", "gsm": 110, "size": "720x1020mm", "unit": "매", "std": 1200, "stock": 13089, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 660, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "스타드림종357 (FSC)*(클레임-펄뜯김)", "name": "스타드림종-357-dolomite", "cat": "펄지", "mid": "스타드림", "gsm": 340, "size": "788x1091mm", "unit": "매", "std": 0, "stock": 13028, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "티슈페이퍼K02", "name": "티슈페이퍼K*02 백색띠형", "cat": "티슈페이퍼", "mid": "티슈페이퍼", "gsm": 30, "size": "788x1091mm", "unit": "매", "std": 120, "stock": 13000, "color": "#f3f0e8", "sheen": 0, "finish": "tissue", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 65, "use": ["포장 속지", "플라워 포장", "완충재", "공예"]}, {"sku": "인의예지_우리색한지20 연하늘색(J)", "name": "인의예지_우리색한지20 연하늘색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 12950, "color": "#bcd6ef", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "루프225 (FSC)", "name": "루프-225-jute", "cat": "컬러엠보스", "mid": "루프", "gsm": 216, "size": "788x1091mm", "unit": "매", "std": 1970, "stock": 12803, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1085, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "코코아301 (FSC)", "name": "코코아301-white chocolate", "cat": "컬러플레인", "mid": "코코아", "gsm": 300, "size": "700x1000mm", "unit": "매", "std": 3060, "stock": 12790, "color": "#e7d6bf", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1685, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "루프122 (FSC)", "name": "루프-122-milkweed", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 1010, "stock": 12608, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 555, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "인의예지_우리색운용27 황갈색", "name": "인의예지_우리색운용지27 황갈색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 12450, "color": "#7a5638", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "커피항274전 (FSC)", "name": "커피항균274-Hazelnut", "cat": "컬러플레인", "mid": "커피", "gsm": 270, "size": "788x1091mm", "unit": "매", "std": 3950, "stock": 12405, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2170, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "인의예지_우리색한지31 갈색(J)", "name": "인의예지_우리색한지31 갈색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 12400, "color": "#7a5638", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "스타드림종420 (FSC)", "name": "스타드림종-420-silver", "cat": "펄지", "mid": "스타드림", "gsm": 420, "size": "788x1091mm", "unit": "매", "std": 4390, "stock": 12281, "color": "#cfd2d5", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2415, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "인의예지_우리색한지09 주황색", "name": "인의예지_우리색한지09 주황색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 12225, "color": "#df8a3e", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색한지10 빨간색(J)", "name": "인의예지_우리색한지10 빨간색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 12000, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "앤틱블랙175국 (FSC)", "name": "앤틱블랙", "cat": "흑지", "mid": "앤틱블랙", "gsm": 175, "size": "939x636mm", "unit": "매", "std": 1210, "stock": 11883, "color": "#1f1f1d", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 665, "use": ["고급 패키지", "쇼핑백", "대지·마운트", "명함"]}, {"sku": "크라프트M110별(800*760)", "name": "크라프트M110", "cat": "크라프트", "mid": "Mondi크라프트", "gsm": 110, "size": "800x760mm", "unit": "매", "std": 172, "stock": 11860, "color": "#c4a274", "sheen": 0, "finish": "kraft", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 95, "use": ["친환경 패키지", "쇼핑백", "택·라벨", "봉투"]}, {"sku": "루나*미니347 (FSC)", "name": "루나*미니347-Black", "cat": "펄지", "mid": "루나", "gsm": 340, "size": "720x1020mm", "unit": "매", "std": 4180, "stock": 11775, "color": "#1d1d1b", "sheen": 0, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2300, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "인의예지_우리색운용05 황연두색", "name": "인의예지_우리색운용지05 황연두색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 11745, "color": "#cfe09a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색한지22 남청색(J)", "name": "인의예지_우리색한지22 남청색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 11725, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색한지23 남색(J)", "name": "인의예지_우리색한지23 남색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 11725, "color": "#2c3c66", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "코멧123 (FSC)", "name": "코멧123-Opal", "cat": "펄지", "mid": "코멧", "gsm": 120, "size": "720x1020mm", "unit": "매", "std": 1070, "stock": 11579, "color": "#e9e4da", "sheen": 1, "finish": "pearl", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 590, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "발렌티전T116", "name": "발렌티노이즈 T116(Bleu pale)", "cat": "컬러엠보스", "mid": "발렌티노이즈", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 2390, "stock": 11554, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 1315, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "코코아123 (FSC)", "name": "코코아123-Cocoa Shell", "cat": "컬러플레인", "mid": "코코아", "gsm": 120, "size": "700x1000mm", "unit": "매", "std": 1500, "stock": 11543, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 825, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "펄라이트120*(클레임-컬)", "name": "펄라이트-120-WHITE", "cat": "펄지", "mid": "펄라이트", "gsm": 120, "size": "1091x788mm", "unit": "매", "std": 0, "stock": 11542, "color": "#f4f1e9", "sheen": 0, "finish": "pearl", "fsc": false, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["고급 패키지", "청첩장·카드", "단상자", "쇼핑백"]}, {"sku": "루프잉W148국 (FSC)", "name": "루프잉스웰-Eco White", "cat": "컬러엠보스", "mid": "루프", "gsm": 148, "size": "939x636mm", "unit": "매", "std": 735, "stock": 11494, "color": "#f4f1e9", "sheen": 0, "finish": "emboss", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 405, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "발렌티전T114", "name": "발렌티노이즈 T114(Gris perle)", "cat": "컬러엠보스", "mid": "발렌티노이즈", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 2390, "stock": 11437, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 1315, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "루프잉W118전 (FSC)", "name": "루프잉스웰-Eco White", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 840, "stock": 11326, "color": "#f4f1e9", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 460, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "인의예지_우리색운용26 계란색", "name": "인의예지_우리색운용지26 계란색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 11295, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색한지30 참다래색", "name": "인의예지_우리색한지30 참다래색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 11175, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색운용28 갈색(J)", "name": "인의예지_우리색운용지28 갈색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 11025, "color": "#7a5638", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "미네랄별RPD140(363*740)", "name": "미네랄페이퍼 RPD140", "cat": "기능지", "mid": "미네랄페이퍼", "gsm": 168, "size": "363x740mm", "unit": "매", "std": 0, "stock": 11000, "color": "#ede9df", "sheen": 0, "finish": "matte", "fsc": false, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["특수 용도", "기능성 포장"]}, {"sku": "문켄K200국 (FSC)(컬-자체검수)", "name": "문켄디자인 Kristall", "cat": "언코티드", "mid": "문켄디자인", "gsm": 200, "size": "939x636mm", "unit": "매", "std": 590, "stock": 10916, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 325, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "커피항271전 (FSC)", "name": "커피항균271-Latte", "cat": "컬러플레인", "mid": "커피", "gsm": 270, "size": "788x1091mm", "unit": "매", "std": 3100, "stock": 10898, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1705, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "인의예지_우리색운용32 모래(J)", "name": "인의예지_우리색운용지32 모래(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 33, "size": "940x640mm", "unit": "매", "std": 640, "stock": 10825, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "로우115국 (FSC)", "name": "로우", "cat": "코티드", "mid": "로우", "gsm": 115, "size": "939x636mm", "unit": "매", "std": 265, "stock": 10738, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": true, "status": "단종상품", "group": "기획상품", "clear": 145, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "인의예지_우리색운용18 연보라색", "name": "인의예지_우리색운용지18 연보라색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 10726, "color": "#cdbfe0", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "인의예지_우리색한지26 초록색(J)", "name": "인의예지_우리색한지26 초록색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 10650, "color": "#4f8a4a", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "구김펄색지124", "name": "구김펄색지-P124-와인색", "cat": "컬러엠보스", "mid": "구김펄색지", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1170, "stock": 10505, "color": "#742a3a", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 645, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "인의예지_우리색한지02 병아리색(J)", "name": "인의예지_우리색한지02 병아리색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 10473, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "Edull082별", "name": "E-dull", "cat": "코티드", "mid": "E-Dull", "gsm": 82, "size": "1020x788mm", "unit": "매", "std": 0, "stock": 10440, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 0, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "그문드푸드*311 (FSC)", "name": "그문드for푸드311-CoffeeBeans", "cat": "컬러엠보스", "mid": "그문드for푸드", "gsm": 300, "size": "700x1000mm", "unit": "매", "std": 3420, "stock": 10369, "color": "#e6e0d4", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 1880, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "인의예지_우리색한지29 수박색(J)", "name": "인의예지_우리색한지29 수박색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 10350, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "밴티지실크W국300", "name": "밴티지실크 White", "cat": "코티드", "mid": "밴티지실크", "gsm": 300, "size": "939x636mm", "unit": "매", "std": 396, "stock": 10321, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 220, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "인의예지_우리색한지03 노란색(J)", "name": "인의예지_우리색한지03 노란색(J)", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 52, "size": "940x640mm", "unit": "매", "std": 730, "stock": 10300, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 400, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "루프F111전 (FSC)", "name": "루프펠트-F111-Ivory", "cat": "컬러엠보스", "mid": "루프", "gsm": 118, "size": "788x1091mm", "unit": "매", "std": 860, "stock": 10213, "color": "#efe9da", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 475, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "미스틱090전반", "name": "미스틱", "cat": "코티드", "mid": "미스틱", "gsm": 90, "size": "788x545mm", "unit": "매", "std": 0, "stock": 10125, "color": "#e6e0d4", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "처분상품", "clear": 0, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "미세스비W105국", "name": "미세스비-white", "cat": "코티드", "mid": "미세스비", "gsm": 105, "size": "939x636mm", "unit": "매", "std": 570, "stock": 10120, "color": "#f4f1e9", "sheen": 0, "finish": "coated", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 315, "use": ["인쇄용지", "도록 내지", "리플릿", "카탈로그"]}, {"sku": "E-보드450*G04 (FSC)(이색무늬)", "name": "E-보드450*G04", "cat": "보드", "mid": "E-보드", "gsm": 450, "size": "800x1100mm", "unit": "매", "std": 0, "stock": 10093, "color": "#ded7c7", "sheen": 0, "finish": "board", "fsc": true, "status": "불량상품", "group": "처분상품", "clear": 0, "use": ["단상자", "합지·표지", "패키지", "후가공"]}, {"sku": "뱅가드항304전 (FSC)", "name": "뱅가드항균304-Navy Blue", "cat": "컬러플레인", "mid": "뱅가드", "gsm": 300, "size": "788x1091mm", "unit": "매", "std": 3770, "stock": 10058, "color": "#34598f", "sheen": 0, "finish": "matte", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 2075, "use": ["표지", "색지 인쇄", "봉투·띠지", "팬시"]}, {"sku": "루프잉W298국 (FSC)", "name": "루프잉스웰-Eco White", "cat": "컬러엠보스", "mid": "루프", "gsm": 298, "size": "939x636mm", "unit": "매", "std": 1680, "stock": 10043, "color": "#f4f1e9", "sheen": 0, "finish": "emboss", "fsc": true, "status": "계약상품", "group": "기획상품", "clear": 925, "use": ["표지·커버", "다이어리", "패키지", "카드"]}, {"sku": "문켄PR120국 (FSC)(컬-자체검수)", "name": "문켄디자인 PolarRough", "cat": "언코티드", "mid": "문켄디자인", "gsm": 120, "size": "939x636mm", "unit": "매", "std": 355, "stock": 9802, "color": "#e6e0d4", "sheen": 0, "finish": "matte", "fsc": true, "status": "불량상품", "group": "기획상품", "clear": 195, "use": ["서적 내지", "노트·다이어리", "엽서", "봉투"]}, {"sku": "인의예지_우리색운용22 다홍색", "name": "인의예지_우리색운용지22 다홍색", "cat": "한지", "mid": "인의예지[우리한지]", "gsm": 28, "size": "940x640mm", "unit": "매", "std": 640, "stock": 9695, "color": "#efe7d4", "sheen": 0, "finish": "hanji", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 350, "use": ["전통 패키지", "공예·작품", "표지", "캘리그라피"]}, {"sku": "구김펄색지131", "name": "구김펄색지-P131-초록색", "cat": "컬러엠보스", "mid": "구김펄색지", "gsm": 110, "size": "788x1091mm", "unit": "매", "std": 1170, "stock": 9679, "color": "#4f8a4a", "sheen": 0, "finish": "emboss", "fsc": false, "status": "계약상품", "group": "기획상품", "clear": 645, "use": ["표지·커버", "다이어리", "패키지", "카드"]}], "cats": ["펄지", "한지", "컬러엠보스", "코티드", "컬러플레인", "언코티드", "티슈페이퍼", "보드", "기능지", "흑지", "크라프트"], "maxstock": 240321, "tot_sku": 1699, "tot_stock": 5835901, "tot_ton": 797, "uses": ["표지", "쇼핑백", "단상자", "고급 패키지", "청첩장·카드", "전통 패키지", "공예·작품", "캘리그라피", "패키지", "표지·커버", "다이어리", "카드", "인쇄용지", "도록 내지", "리플릿", "카탈로그", "색지 인쇄", "봉투·띠지", "팬시", "봉투", "포장 속지", "플라워 포장", "완충재", "공예", "서적 내지", "노트·다이어리", "엽서", "합지·표지", "후가공", "특수 용도", "기능성 포장", "대지·마운트", "명함", "친환경 패키지", "택·라벨"]};
+const fmt = n => n.toLocaleString('ko-KR');
+const won = n => '₩' + fmt(n);
+let state = {cat:'전체', q:'', sort:'stock', use:'전체'};
+
+const sumStock = DATA.items.reduce((a,d)=>a+d.stock,0);
+const fscCount = DATA.items.filter(d=>d.fsc).length;
+document.getElementById('ledger').innerHTML = [
+  ['지금 공개 중', fmt(DATA.items.length), '품목'],
+  ['공개 재고 합계', fmt(sumStock), '매'],
+  ['취급 계열', DATA.cats.length, '종'],
+  ['FSC 인증', fscCount, '품목'],
+].map(([k,v,u])=>`<div class="cell"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+
+const useSel = document.getElementById('use');
+useSel.innerHTML = `<option value="전체">전체 용도</option>` + DATA.uses.map(u=>`<option value="${u}">${u}</option>`).join('');
+
+const chips = document.getElementById('chips');
+function catCount(c){return c==='전체'?DATA.items.length:DATA.items.filter(d=>d.cat===c).length}
+function renderChips(){
+  const all=['전체',...DATA.cats];
+  chips.innerHTML = all.map(c=>`<button class="chip ${state.cat===c?'on':''}" data-c="${c}">${c}<span class="n">${catCount(c)}</span></button>`).join('');
+  chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{state.cat=b.dataset.c;renderChips();render();});
+}
+function filtered(){
+  let r = DATA.items.filter(d=>state.cat==='전체'||d.cat===state.cat);
+  if(state.use!=='전체') r=r.filter(d=>d.use.includes(state.use));
+  const q=state.q.trim().toLowerCase();
+  if(q) r=r.filter(d=>(d.name+' '+d.sku+' '+d.mid+' '+d.cat+' '+d.use.join(' ')).toLowerCase().includes(q));
+  const s=state.sort;
+  r=[...r].sort((a,b)=>{
+    if(s==='stock')return b.stock-a.stock;
+    if(s==='gsm_asc')return (a.gsm||0)-(b.gsm||0);
+    if(s==='gsm_desc')return (b.gsm||0)-(a.gsm||0);
+    if(s==='name')return a.name.localeCompare(b.name,'ko');
+  });
+  return r;
+}
+const isLow = d => d.stock < 4000;
+const isDark = c => {const m=c.replace('#','');const r=parseInt(m.slice(0,2),16),g=parseInt(m.slice(2,4),16),b=parseInt(m.slice(4,6),16);return (r*299+g*587+b*114)/1000 < 90;};
+function priceHTML(d, big){
+  if(d.clear<=0) return `<span class="${big?'now':'neg'}">가격 협의</span>`;
+  return `<span class="now">${won(d.clear)}</span>`+(d.std>0?`<span class="was">${won(d.std)}</span>`:'')+`<span class="u">/ ${d.unit}</span>`;
+}
+function card(d){
+  const pct=Math.max(4,Math.round(d.stock/DATA.maxstock*100));
+  const dark=isDark(d.color);
+  const tags=[];
+  if(d.fsc)tags.push('<span class="tag fsc">FSC</span>');
+  tags.push(`<span class="tag ${dark?'dark':''}">${d.cat}</span>`);
+  const uses=d.use.slice(0,4).map(u=>`<span class="use">${u}</span>`).join('');
+  return `<article class="card" tabindex="0" data-sku="${d.sku}">
+    <div class="sw" data-finish="${d.finish}" style="--c:${d.color}"><div class="tags">${tags.join('')}</div></div>
+    <div class="cbody">
+      <div class="cmid">${d.mid||d.cat}</div>
+      <div class="cname">${d.name}</div>
+      <div class="cspec">${d.gsm?`<span class="gsm">${d.gsm}g/㎡</span>`:''}<span>${d.size||''}</span></div>
+      <div class="uses">${uses}</div>
+      <div class="gauge"><i class="${isLow(d)?'low':''}" style="width:${pct}%"></i></div>
+      <div class="stockline"><span class="stocknum">잔여 <b>${fmt(d.stock)}</b> ${d.unit}</span>${isLow(d)?'<span class="low-badge">소진 임박</span>':''}</div>
+      <div class="price">${priceHTML(d,false)}</div>
+      <div class="cbulk">대량 주문 시 별도 견적 가능</div>
+    </div>
+  </article>`;
+}
+const grid=document.getElementById('grid');
+const countEl=document.getElementById('count');
+function render(){
+  const r=filtered();
+  countEl.innerHTML = `<b>${r.length}</b> 품목`+(state.cat!=='전체'?` · ${state.cat}`:'')+(state.use!=='전체'?` · ${state.use}`:'')+(state.q?` · "${state.q}"`:'');
+  grid.innerHTML = r.length? r.map(card).join('') : `<div style="grid-column:1/-1;padding:60px 0;text-align:center;color:var(--faint)">조건에 맞는 품목이 없습니다. 검색어·계열·용도 필터를 바꾸거나, 우측 하단 견적 문의로 원하는 사양을 알려주세요.</div>`;
+  grid.querySelectorAll('.card').forEach(c=>{
+    const d=DATA.items.find(x=>x.sku===c.dataset.sku);
+    c.onclick=()=>openModal(d);
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(d);}};
+  });
+}
+
+const scrim=document.getElementById('scrim');
+const modal=document.getElementById('modal');
+function openModal(d){
+  const pct=Math.max(4,Math.round(d.stock/DATA.maxstock*100));
+  const dark=isDark(d.color);
+  const uses=d.use.map(u=>`<span class="u2">${u}</span>`).join('');
+  modal.innerHTML=`
+    <div class="m-sw" data-finish="${d.finish}" style="--c:${d.color}">
+      <button class="m-close" aria-label="닫기" onclick="closeModal()">×</button>
+      <div class="tags" style="position:absolute;top:14px;left:16px;display:flex;gap:6px">
+        ${d.fsc?'<span class="tag fsc">FSC 인증</span>':''}
+        <span class="tag ${dark?'dark':''}">${d.cat}</span>
+        ${isLow(d)?'<span class="tag '+(dark?'dark':'')+'">소진 임박</span>':''}
+      </div>
+    </div>
+    <div class="m-body">
+      <div class="m-mid">${d.mid||d.cat} · 한정 상품</div>
+      <div class="m-name">${d.name}</div>
+      <div class="m-grid">
+        <div class="f"><div class="k">품번 (SKU)</div><div class="val mono">${d.sku}</div></div>
+        <div class="f"><div class="k">규격</div><div class="val mono">${d.gsm?d.gsm+'g/㎡ · ':''}${d.size||'-'}</div></div>
+        <div class="f"><div class="k">계열</div><div class="val">${d.cat}</div></div>
+        <div class="f"><div class="k">잔여 재고</div>
+          <div class="m-stock"><span class="pulse"></span><span class="val mono" style="margin:0">${fmt(d.stock)} ${d.unit}</span></div>
+          <div class="gauge" style="margin:0"><i class="${isLow(d)?'low':''}" style="width:${pct}%"></i></div>
+        </div>
+      </div>
+      <div class="m-uses"><div class="k">추천 용도</div><div class="row">${uses}</div></div>
+      <div class="m-price">${priceHTML(d,true)}<span class="pill">한정 특가 (예시)</span></div>
+      <div class="m-bulk"><b>대량 주문·맞춤 재단 시 별도 견적</b>이 가능합니다. 수량을 알려주시면 추가 할인 견적을 보내드립니다.</div>
+      <div class="m-actions">
+        <button class="btn primary" id="m-quote">이 상품 견적 받기</button>
+        <button class="btn ghost" id="m-sample">샘플 요청</button>
+      </div>
+      <p class="m-fine">문의는 담당 영업팀으로 전달되어 단가·결제·배송이 안내됩니다. · 표시가는 개념 시연용 예시값입니다.</p>
+    </div>`;
+  modal.querySelector('#m-quote').onclick=()=>{closeModal();openQuote(d.name);};
+  modal.querySelector('#m-sample').onclick=()=>inquire('샘플 요청');
+  scrim.classList.add('open');document.body.style.overflow='hidden';
+  modal.querySelector('.m-close').focus();
+}
+function closeModal(){scrim.classList.remove('open');document.body.style.overflow='';}
+scrim.onclick=e=>{if(e.target===scrim)closeModal();};
+
+const qscrim=document.getElementById('qscrim');
+function openQuote(name){
+  document.getElementById('q_item').value=name||'';
+  qscrim.classList.add('open');document.body.style.overflow='hidden';
+  (name?document.getElementById('q_qty'):document.getElementById('q_item')).focus();
+}
+function closeQuote(){qscrim.classList.remove('open');document.body.style.overflow='';}
+qscrim.onclick=e=>{if(e.target===qscrim)closeQuote();};
+function submitQuote(){
+  const qty=document.getElementById('q_qty').value;
+  closeQuote();
+  showToast(`<b>견적 요청 접수됨</b> · 영업팀이 ${qty?fmt(+qty)+'매 기준 ':''}맞춤 견적을 보내드립니다 <span style="opacity:.6">(데모)</span>`);
+  ['q_item','q_qty','q_name','q_contact','q_memo'].forEach(id=>document.getElementById(id).value='');
+}
+
+const toast=document.getElementById('toast');let tt;
+function showToast(html){toast.innerHTML=html;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2800);}
+function inquire(type){closeModal();showToast(`<b>${type} 접수됨</b> · 영업팀이 확인 후 연락드립니다 <span style="opacity:.6">(데모)</span>`);}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeQuote();}});
+document.getElementById('q').oninput=e=>{state.q=e.target.value;render();};
+document.getElementById('sort').onchange=e=>{state.sort=e.target.value;render();};
+useSel.onchange=e=>{state.use=e.target.value;render();};
+renderChips();render();
+</script>
+</body>
+</html>
